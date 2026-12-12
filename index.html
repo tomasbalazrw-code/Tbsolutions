@@ -46,7 +46,7 @@
 .paper-note{margin-top:12px!important}
 .paper-footer{bottom:18px!important;left:26px!important;right:26px!important;padding-top:8px!important}
 }
-</style></head><body>
+.toast,#toast{display:none!important;visibility:hidden!important;opacity:0!important;}</style></head><body>
 <div id="app" class="shell"><aside class="side" id="side"><div class="brand"><img src="./icon.svg" alt="" style="width:34px;height:34px;vertical-align:middle;border-radius:9px;margin-right:8px">T.B.Solutions<small>FIREMNÁ FAKTURÁCIA</small></div><div><div class="navlabel">PREHĽAD</div><button class="nav active" data-page="dashboard">▦　Prehľad</button><div class="navlabel">DOKLADY</div><button class="nav" data-page="quotes">▤　Cenové ponuky</button><button class="nav" data-page="invoices">▧　Faktúry</button><div class="navlabel">SPRÁVA</div><button class="nav" data-page="customers">♙　Zákazníci</button><button class="nav" data-page="prices">◈　Cenník</button><button class="nav" data-page="settings">⚙　Nastavenia</button></div><div class="sidefoot">T.B.Solutions s. r. o.<br>Prešov · Slovensko</div></aside><main class="main"><header class="top"><div><button class="hamb ghost" id="hamb">☰</button>　<b id="topTitle">Prehľad</b><small class="muted">　Správa firemných dokladov</small></div><div><span id="userEmail" class="muted"></span>　<button id="logout" class="ghost">Odhlásiť</button></div></header><div class="content" id="content"></div></main></div><div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
 <script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),eur=n=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(n)||0);

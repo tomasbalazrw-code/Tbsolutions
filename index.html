@@ -52,7 +52,7 @@
 window.addEventListener('error',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri spustení aplikácie</h2><p>Obsah aplikácie sa nenačítal. Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.message||'Neznáma chyba')+'</p><p>Pošli nám screenshot tejto chyby.</p></section>'});
 window.addEventListener('unhandledrejection',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri načítaní dát</h2><p>Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.reason&&e.reason.message||e.reason||'Neznáma chyba')+'</p></section>'});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=47',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
 <script src="./vendor/html2pdf.bundle.min.js"></script>
 <script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),eur=n=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(n)||0);

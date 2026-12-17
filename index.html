@@ -127,7 +127,9 @@ view.id='documentPrintView';
 view.innerHTML='<div class="print-actions"><button type="button" class="print-back">← Späť do aplikácie</button><button type="button" class="print-go">Vytvoriť PDF</button></div><div class="print-paper"></div>';
 view.querySelector('.print-paper').appendChild(paper.cloneNode(true));
 view.querySelector('.print-back').addEventListener('click',()=>{view.remove();style.remove();document.title='T.B.Solutions – Fakturácia'});
-view.querySelector('.print-go').addEventListener('click',async()=>{
+let pdfBusy=false;
+const createPdf=async()=>{
+if(pdfBusy)return;pdfBusy=true;
 const btn=view.querySelector('.print-go');
 let holder=null;
 btn.disabled=true;btn.textContent='Pripravujem PDF…';
@@ -161,9 +163,13 @@ toast('PDF bolo vytvorené. Ak sa neuložilo automaticky, otvor zdieľanie súbo
 if(err&&err.name!=='AbortError')toast('PDF sa nepodarilo vytvoriť: '+(err.message||String(err)));
 }finally{
 if(holder)holder.remove();
-btn.disabled=false;btn.textContent='Vytvoriť PDF';
+btn.disabled=false;btn.textContent='Vytvoriť PDF';pdfBusy=false;
 }
-});
+};
+const pdfButton=view.querySelector('.print-go');
+pdfButton.style.cssText+=';touch-action:manipulation;pointer-events:auto;-webkit-tap-highlight-color:transparent';
+pdfButton.addEventListener('touchend',event=>{event.preventDefault();createPdf()},{passive:false});
+pdfButton.addEventListener('click',()=>createPdf());
 document.body.appendChild(view);
 document.title=title;
 }

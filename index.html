@@ -52,7 +52,7 @@
 window.addEventListener('error',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri spustení aplikácie</h2><p>Obsah aplikácie sa nenačítal. Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.message||'Neznáma chyba')+'</p><p>Pošli nám screenshot tejto chyby.</p></section>'});
 window.addEventListener('unhandledrejection',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri načítaní dát</h2><p>Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.reason&&e.reason.message||e.reason||'Neznáma chyba')+'</p></section>'});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=42',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
 <script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),eur=n=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 let user,page='dashboard',editing=null,editingKind=null,preview=null,docType='quotes',modalItems=[],evidenceMode='document',data={quotes:[],invoices:[],customers:[],priceItems:[],movements:[],documents:[],assets:[],loans:[],settings:{name:'T. B. Solutions s. r. o.',ico:'57786071',dic:'212312332',address:'Vansovej 6528/3',city:'080 01 Prešov',country:'Slovensko',email:'info@tbsolutions.sk',phone:'+421 908 389 041',iban:'SK42 1100 0000 0029 4530 6390',swift:'TATRSKBX',registry:'Okresný súd Prešov, oddiel Sro, vložka 53253/P'}};
@@ -104,19 +104,37 @@ async function act(a,id){if(a==='pay-evidence'){let x=(data.documents||[]).find(
 function print(){
 const paper=document.querySelector('.doc');
 if(!paper){toast('Náhľad dokladu sa nenašiel.');return}
-const notice=$('#toast');
-if(notice){notice.textContent='';notice.classList.add('hidden');notice.style.display='none'}
-let printWindow=null;
-try{printWindow=window.open('','_blank')}catch(e){}
-if(!printWindow){
-toast('Pre uloženie PDF otvorte aplikáciu v Safari a skúste tlačidlo znova.');
-return
-}
-const style=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\\n');
+const old=document.getElementById('documentPrintView');
+if(old)old.remove();
+const oldStyle=document.getElementById('documentPrintStyle');
+if(oldStyle)oldStyle.remove();
 const title=(preview&&preview.doc?((preview.type==='quotes'?'Cenová ponuka ':'Faktúra ')+(preview.doc.number||'')):'Doklad');
-printWindow.document.open();
-printWindow.document.write('<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title><style>'+style+' body{background:#fff!important;padding-top:76px!important}.doc{box-shadow:none!important;margin:0 auto!important}.print-actions{position:fixed;z-index:9999;top:0;left:0;right:0;padding:12px;background:#fff;border-bottom:1px solid #ddd;display:flex;justify-content:center;gap:10px}.print-actions button{border:0;border-radius:9px;padding:13px 18px;background:#1457a6;color:#fff;font-size:16px;font-weight:600}@media print{body{background:#fff!important;padding-top:0!important}.print-actions{display:none!important}}</style></head><body><div class="print-actions"><button type="button" onclick="window.print()">Tlačiť / Uložiť PDF</button></div>'+paper.outerHTML+'</body></html>');
-printWindow.document.close();
+const style=document.createElement('style');
+style.id='documentPrintStyle';
+style.textContent=`
+#documentPrintView{position:fixed;inset:0;z-index:99999;background:#eef2f7;overflow:auto;padding:76px 12px 24px}
+#documentPrintView .print-actions{position:fixed;z-index:100000;top:0;left:0;right:0;padding:12px;background:#fff;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
+#documentPrintView .print-actions button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:650}
+#documentPrintView .print-back{background:#edf1f7;color:#263544}
+#documentPrintView .print-go{background:#1457a6;color:#fff}
+#documentPrintView .doc{box-shadow:none!important;margin:0 auto!important}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ body>*:not(#documentPrintView){display:none!important}
+ #documentPrintView{position:static!important;inset:auto!important;overflow:visible!important;padding:0!important;background:#fff!important}
+ #documentPrintView .print-actions{display:none!important}
+ #documentPrintView .doc{width:100%!important;max-width:none!important;margin:0 auto!important;box-shadow:none!important}
+}
+`;
+document.head.appendChild(style);
+const view=document.createElement('section');
+view.id='documentPrintView';
+view.innerHTML='<div class="print-actions"><button type="button" class="print-back">← Späť do aplikácie</button><button type="button" class="print-go">Tlačiť / Uložiť PDF</button></div><div class="print-paper"></div>';
+view.querySelector('.print-paper').appendChild(paper.cloneNode(true));
+view.querySelector('.print-back').addEventListener('click',()=>{view.remove();style.remove()});
+view.querySelector('.print-go').addEventListener('click',()=>window.print());
+document.body.appendChild(view);
+document.title=title;
 }
 start();
 window.addEventListener('error',e=>{const box=document.getElementById('content');if(box)box.innerHTML='<section class="panel"><h2>Aplikáciu sa nepodarilo spustiť</h2><p>Údaje uložené v tomto zariadení neboli týmto hlásením vymazané.</p><p style="color:#a33">'+String(e.message||'Neznáma chyba')+'</p><button onclick="location.reload()">Obnoviť aplikáciu</button></section>'});window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('content');if(box)box.innerHTML='<section class="panel"><h2>Chyba pri načítaní aplikácie</h2><p>Lokálne údaje zostávajú v zariadení.</p><p style="color:#a33">'+String(e.reason?.message||e.reason||'Neznáma chyba')+'</p></section>'});

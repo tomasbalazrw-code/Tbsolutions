@@ -52,7 +52,7 @@
 window.addEventListener('error',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri spustení aplikácie</h2><p>Obsah aplikácie sa nenačítal. Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.message||'Neznáma chyba')+'</p><p>Pošli nám screenshot tejto chyby.</p></section>'});
 window.addEventListener('unhandledrejection',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri načítaní dát</h2><p>Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.reason&&e.reason.message||e.reason||'Neznáma chyba')+'</p></section>'});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=48',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=49',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
 <script src="./vendor/html2pdf.bundle.min.js"></script>
 <script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),eur=n=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(n)||0);
@@ -137,9 +137,9 @@ try{
 if(typeof window.html2pdf!=='function')throw new Error('Knižnica na vytvorenie PDF sa nenačítala. Skontroluj internetové pripojenie a skús to znova.');
 const source=paper.cloneNode(true);
 source.classList.add('pdf-export');
-source.style.cssText='width:794px!important;max-width:794px!important;min-height:1123px!important;height:auto!important;margin:0!important;padding:40px 42px 48px!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;box-sizing:border-box!important';
+source.style.cssText='display:block!important;position:relative!important;left:0!important;right:auto!important;top:0!important;transform:none!important;float:none!important;width:794px!important;min-width:794px!important;max-width:794px!important;min-height:1123px!important;height:auto!important;margin:0 0 0 0!important;padding:40px 42px 48px!important;box-shadow:none!important;overflow:visible!important;background:#fff!important;box-sizing:border-box!important';
 holder=document.createElement('div');
-holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;z-index:-1;background:#fff;opacity:1;pointer-events:none';
+holder.style.cssText='position:fixed;left:0;top:0;width:794px;min-width:794px;max-width:794px;margin:0;padding:0;z-index:-1;background:#fff;opacity:1;pointer-events:none;overflow:visible;direction:ltr';
 const exportStyle=document.createElement('style');
 exportStyle.textContent='.pdf-export .paper-head{display:flex!important;gap:14px!important;align-items:flex-start!important;margin-bottom:18px!important}.pdf-export .paper-head h2{font-size:27px!important;line-height:1.15!important}.pdf-export .paper-number{font-size:18px!important;max-width:42%!important}.pdf-export .party-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:28px!important;margin-top:22px!important}.pdf-export .date-lines{margin-top:24px!important;line-height:1.8!important}.pdf-export .payment-band{display:flex!important;justify-content:space-between!important;gap:18px!important;margin-top:18px!important;padding:15px!important}.pdf-export .paper-items{width:100%!important;table-layout:fixed!important;margin-top:22px!important;font-size:11px!important}.pdf-export .paper-items th,.pdf-export .paper-items td{padding:8px 6px!important;white-space:normal!important;overflow-wrap:anywhere!important}.pdf-export .paper-items th:first-child,.pdf-export .paper-items td:first-child{width:42%!important}.pdf-export .paper-items th:nth-child(2),.pdf-export .paper-items td:nth-child(2){width:12%!important}.pdf-export .paper-items th:nth-child(3),.pdf-export .paper-items td:nth-child(3){width:23%!important}.pdf-export .paper-items th:nth-child(4),.pdf-export .paper-items td:nth-child(4){width:23%!important}.pdf-export .paper-totals{margin-top:18px!important;line-height:1.8!important}.pdf-export .paper-footer{left:42px!important;right:42px!important;bottom:24px!important}';
 holder.appendChild(exportStyle);holder.appendChild(source);document.body.appendChild(holder);
@@ -147,7 +147,7 @@ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resol
 const fileName=(title.replace(/[\\/:*?"<>|]+/g,'-').trim()||'Doklad')+'.pdf';
 const blob=await window.html2pdf().set({
 margin:0,filename:fileName,image:{type:'jpeg',quality:0.98},
-html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:794,scrollX:0,scrollY:0},
+html2canvas:{scale:2,width:794,windowWidth:794,x:0,scrollX:0,scrollY:0,useCORS:true,backgroundColor:'#ffffff',logging:false},
 jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
 pagebreak:{mode:['avoid-all']}
 }).from(source).outputPdf('blob');

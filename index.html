@@ -52,7 +52,8 @@
 window.addEventListener('error',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri spustení aplikácie</h2><p>Obsah aplikácie sa nenačítal. Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.message||'Neznáma chyba')+'</p><p>Pošli nám screenshot tejto chyby.</p></section>'});
 window.addEventListener('unhandledrejection',function(e){var c=document.getElementById('content');if(c)c.innerHTML='<section class="panel"><h2>Chyba pri načítaní dát</h2><p>Lokálne dáta sme nemenili ani nevymazali.</p><p style="color:#a33;overflow-wrap:anywhere">'+String(e.reason&&e.reason.message||e.reason||'Neznáma chyba')+'</p></section>'});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=45',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(err){console.error('Service worker update failed',err)})})}</script>
+<script src="./vendor/html2pdf.bundle.min.js"></script>
 <script type="module">
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),eur=n=>new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR'}).format(Number(n)||0);
 let user,page='dashboard',editing=null,editingKind=null,preview=null,docType='quotes',modalItems=[],evidenceMode='document',data={quotes:[],invoices:[],customers:[],priceItems:[],movements:[],documents:[],assets:[],loans:[],settings:{name:'T. B. Solutions s. r. o.',ico:'57786071',dic:'212312332',address:'Vansovej 6528/3',city:'080 01 Prešov',country:'Slovensko',email:'info@tbsolutions.sk',phone:'+421 908 389 041',iban:'SK42 1100 0000 0029 4530 6390',swift:'TATRSKBX',registry:'Okresný súd Prešov, oddiel Sro, vložka 53253/P'}};
@@ -117,22 +118,52 @@ style.textContent=`
 #documentPrintView .print-actions button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:650}
 #documentPrintView .print-back{background:#edf1f7;color:#263544}
 #documentPrintView .print-go{background:#1457a6;color:#fff}
+#documentPrintView .print-go:disabled{opacity:.65}
 #documentPrintView .doc{box-shadow:none!important;margin:0 auto!important}
-@media print{
- @page{size:A4 portrait;margin:8mm}
- body>*:not(#documentPrintView){display:none!important}
- #documentPrintView{position:static!important;inset:auto!important;overflow:visible!important;padding:0!important;background:#fff!important}
- #documentPrintView .print-actions{display:none!important}
- #documentPrintView .doc{width:100%!important;max-width:none!important;margin:0 auto!important;box-shadow:none!important}
-}
 `;
 document.head.appendChild(style);
 const view=document.createElement('section');
 view.id='documentPrintView';
-view.innerHTML='<div class="print-actions"><button type="button" class="print-back">← Späť do aplikácie</button><button type="button" class="print-go">Tlačiť / Uložiť PDF</button></div><div class="print-paper"></div>';
+view.innerHTML='<div class="print-actions"><button type="button" class="print-back">← Späť do aplikácie</button><button type="button" class="print-go">Vytvoriť PDF</button></div><div class="print-paper"></div>';
 view.querySelector('.print-paper').appendChild(paper.cloneNode(true));
-view.querySelector('.print-back').addEventListener('click',()=>{view.remove();style.remove()});
-view.querySelector('.print-go').addEventListener('click',()=>window.print());
+view.querySelector('.print-back').addEventListener('click',()=>{view.remove();style.remove();document.title='T.B.Solutions – Fakturácia'});
+view.querySelector('.print-go').addEventListener('click',async()=>{
+const btn=view.querySelector('.print-go');
+let holder=null;
+btn.disabled=true;btn.textContent='Pripravujem PDF…';
+try{
+if(typeof window.html2pdf!=='function')throw new Error('Knižnica na vytvorenie PDF sa nenačítala. Skontroluj internetové pripojenie a skús to znova.');
+const source=paper.cloneNode(true);
+source.style.width='850px';source.style.maxWidth='850px';source.style.minHeight='1120px';source.style.margin='0';source.style.boxShadow='none';
+holder=document.createElement('div');
+holder.style.cssText='position:fixed;left:0;top:0;width:850px;z-index:-1;background:#fff;opacity:0.01;pointer-events:none';
+holder.appendChild(source);document.body.appendChild(holder);
+await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const fileName=(title.replace(/[\\/:*?"<>|]+/g,'-').trim()||'Doklad')+'.pdf';
+const blob=await window.html2pdf().set({
+margin:0,filename:fileName,image:{type:'jpeg',quality:0.98},
+html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:850,scrollX:0,scrollY:0},
+jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+pagebreak:{mode:['css','legacy']}
+}).from(source).outputPdf('blob');
+holder.remove();holder=null;
+if(!(blob instanceof Blob)||blob.size<1000)throw new Error('PDF súbor sa nevytvoril správne.');
+const file=new File([blob],fileName,{type:'application/pdf'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:fileName});
+}else{
+const url=URL.createObjectURL(blob),link=document.createElement('a');
+link.href=url;link.download=fileName;document.body.appendChild(link);link.click();link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),60000);
+toast('PDF bolo vytvorené. Ak sa neuložilo automaticky, otvor zdieľanie súboru.');
+}
+}catch(err){
+if(err&&err.name!=='AbortError')toast('PDF sa nepodarilo vytvoriť: '+(err.message||String(err)));
+}finally{
+if(holder)holder.remove();
+btn.disabled=false;btn.textContent='Vytvoriť PDF';
+}
+});
 document.body.appendChild(view);
 document.title=title;
 }
